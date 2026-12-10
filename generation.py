@@ -22,6 +22,17 @@ class LWEGenerator():
         self.q = q
         self.dists = dists
 
+    def generate_sparse_secret(self, h=3):
+        """
+        Generate secret vector with Hamming weight h
+        """
+
+        s = np.zeros((self.n, 1), dtype=np.int64)
+        idxs = np.random.choice(self.n, size=h, replace=False)
+        s[idxs] = 1
+
+        return s
+
     def generate_samples(self, num_samples:int, m: int, pos: bool=True):
         """
         pos: b = (A @ s + e) % q
@@ -32,7 +43,8 @@ class LWEGenerator():
 
         for _ in tqdm(range(num_samples), desc="Generating samples", unit=" samples"):
             A = np.random.randint(0, self.q, size=(m, self.n))
-            s = np.random.randint(0, self.q, size=(self.n,1))
+            #s = np.random.randint(0, self.q, size=(self.n,1))
+            s = self.generate_sparse_secret(self.n)
 
             for dist in self.dists: 
                 e = dist.sample(m).reshape(m,1)
